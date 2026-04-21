@@ -1,19 +1,36 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useAdminStore } from '../store/adminStore';
+import { AnimatedSection } from '../components/AnimatedSection';
 
 const Home = () => {
+  const store = useAdminStore();
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      store.addSubscriber(email);
+      setSubscribed(true);
+      setEmail('');
+      setTimeout(() => setSubscribed(false), 3000);
+    }
+  };
+
   return (
     <div className="bg-background text-on-surface font-body selection:bg-on-tertiary-container selection:text-white pb-0">
       {/* TopNavBar */}
-      <nav className="sticky top-0 w-full z-50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-sm dark:shadow-none">
+      <nav className="sticky top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-sm">
         <div className="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto font-['Manrope'] tracking-tight">
-          <Link to="/" className="text-2xl font-bold tracking-tighter text-[#173b61] dark:text-white">
+          <Link to="/" className="text-2xl font-bold tracking-tighter text-[#173b61]">
             <img alt="Brandor Logo" className="w-auto object-contain h-12" src="/logo.png" />
           </Link>
           <div className="hidden md:flex items-center gap-10">
-            <Link to="/work" className="text-[#173b61] dark:text-white border-b-2 border-[#FD8916] pb-1">Work</Link>
-            <Link to="/services" className="text-slate-600 dark:text-slate-400 hover:text-[#173b61] dark:hover:text-white transition-colors">Services</Link>
-            <Link to="/process" className="text-slate-600 dark:text-slate-400 hover:text-[#173b61] dark:hover:text-white transition-colors">Process</Link>
-            <Link to="/contact" className="text-slate-600 dark:text-slate-400 hover:text-[#173b61] dark:hover:text-white transition-colors">Contact</Link>
+            <Link to="/work" className="text-[#173b61] border-b-2 border-[#FD8916] pb-1">Work</Link>
+            <Link to="/services" className="text-slate-600 hover:text-[#173b61] transition-colors">Services</Link>
+            <Link to="/process" className="text-slate-600 hover:text-[#173b61] transition-colors">Process</Link>
+            <Link to="/contact" className="text-slate-600 hover:text-[#173b61] transition-colors">Contact</Link>
           </div>
           <Link to="/contact" className="bg-[#173b61] text-white px-8 py-2.5 rounded-full font-bold hover:opacity-80 transition-all duration-300">Let's Talk</Link>
         </div>
@@ -26,11 +43,11 @@ const Home = () => {
             <img className="w-full h-full object-cover grayscale opacity-20" alt="Modern minimalist architectural interior" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZxYXkhTyDG0uOiwcupCRAlwl6evuKZX7qTNj7h37JhjfL0nsBABUfcAAeE_zd0jcFUWlQu0XpDo3GB0gc5Q94wygarYLrvkmbM2zPB0hIL4WH8psZvUeNGWZiCC5G1pQuzUkzvABya0kM5_kNPn3iZecYLL8DltDQieWlfNsvhEGDXxarruHPL4poW8kIIjyxHYJcRqLYNYfOJSqozgasA3w5wgyu7uabxwatbXmf6upQ99bSOY75YbxYfrNQZEzqdjVck6Mh0w" />
             <div className="absolute inset-0 bg-gradient-to-tr from-surface via-transparent to-surface-container-high/30"></div>
           </div>
-          <div className="container mx-auto px-8 relative z-10">
+          <AnimatedSection className="container mx-auto px-8 relative z-10" delay={0.2}>
             <div className="max-w-4xl">
               <span className="inline-block px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold tracking-widest uppercase mb-8">Creative Media & Branding</span>
               <h1 className="font-headline text-6xl md:text-8xl font-extrabold tracking-tighter text-primary-container leading-tight mb-8">
-                Your Ultimate <span className="text-on-tertiary-container italic font-light">Branding</span> Door
+                Your Ultimate <span className="text-on-tertiary-container italic font-light cursor-pointer hover:text-[#173b61] transition-colors">Branding</span> Door
               </h1>
               <p className="font-body text-xl md:text-2xl text-slate-600 max-w-2xl leading-relaxed mb-12">
                 We specialize in branding, media production, and professional documentation, helping organizations effectively showcase their work, communicate results, and build global visibility.
@@ -43,14 +60,25 @@ const Home = () => {
                 </Link>
               </div>
             </div>
-          </div>
-          {/* Floating Glass Overlays */}
-          <div className="hidden lg:block absolute -right-20 top-1/4 w-96 h-96 glass-card rounded-3xl rotate-12 -z-0 cinematic-shadow border border-white/20"></div>
-          <div className="hidden lg:block absolute right-40 bottom-10 w-64 h-64 glass-card rounded-full -z-0 cinematic-shadow border border-white/20"></div>
+          </AnimatedSection>
         </section>
 
+        {/* Partners Section (Dynamic) */}
+        {store.partners.length > 0 && (
+          <AnimatedSection className="py-12 bg-white border-y border-outline-variant/20" delay={0.1}>
+            <div className="container mx-auto px-8">
+               <p className="text-center text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Trusted By Leading Organizations</p>
+               <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-60">
+                 {store.partners.map(p => (
+                   <img key={p.id} src={p.logoUrl} alt={p.name} className="h-10 md:h-14 object-contain grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer" title={p.name} />
+                 ))}
+               </div>
+            </div>
+          </AnimatedSection>
+        )}
+
         {/* About Section */}
-        <section className="py-32 bg-surface-container-low">
+        <AnimatedSection className="py-32 bg-surface-container-low" delay={0.2}>
           <div className="container mx-auto px-8 grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
             <div className="md:col-span-7">
               <div className="relative">
@@ -82,10 +110,10 @@ const Home = () => {
               </ul>
             </div>
           </div>
-        </section>
+        </AnimatedSection>
 
         {/* Core Expertise */}
-        <section className="py-32">
+        <AnimatedSection className="py-32" delay={0.2}>
           <div className="container mx-auto px-8">
             <div className="text-center mb-20">
               <h2 className="font-headline text-5xl font-extrabold text-primary-container mb-4">Our Core Services</h2>
@@ -123,97 +151,92 @@ const Home = () => {
               </div>
             </div>
           </div>
-        </section>
+        </AnimatedSection>
 
-        {/* Selected Works */}
-        <section className="py-32 bg-primary-container text-white overflow-hidden">
-          <div className="container mx-auto px-8 mb-20 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-            <div>
-              <h2 className="font-headline text-5xl font-extrabold mb-4">Documented Impact</h2>
-              <p className="text-primary-fixed/60">A curated showcase of our most transformative and far-reaching content.</p>
-            </div>
-            <Link to="/work" className="text-on-tertiary-container font-bold flex items-center gap-2 hover:gap-4 transition-all">
-              View Portfolio <span className="material-symbols-outlined">arrow_forward</span>
-            </Link>
-          </div>
-          <div className="flex gap-8 px-8 pb-10 overflow-x-auto no-scrollbar snap-x">
-            <div className="flex-shrink-0 w-80 md:w-[450px] snap-center">
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group cursor-pointer">
-                <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Creative team" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnAM6QvpYKnyCXs5nQWfPnEqksQxKINBc7w-EkFgQM-cCvsY9cTD08EKYWskZ_7p7EB3LrzTmkhqUMOYcrkft2so0h0UANsQj1O2HITIFGyroE87_dfNKE9MZgUGMfna-ZVV9OxPZ_8ynrdPJq8jd5eP1em3WtKflxmkT5W-6q8GZhiCwowjRXIq8AP_jYd84w2a8ndlSdMbtoQuxbzunu_gY5NP1POvdULgWDsHgdlRulZ36qTczHXf3oI9HYg1Y4g2ADziFe6Q" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/20 to-transparent opacity-80"></div>
-                <div className="absolute bottom-8 left-8">
-                  <span className="text-xs font-bold tracking-widest uppercase mb-2 block text-on-tertiary-container">NGO Coverage</span>
-                  <h4 className="text-2xl font-bold">Community Development</h4>
-                </div>
-              </div>
-            </div>
-            <div className="flex-shrink-0 w-80 md:w-[450px] snap-center">
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group cursor-pointer">
-                <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Business center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC085sY8SmicLvN-Pi5fmJOgDyltBxzxhxDEZThZ3pavRitVorU_YIOWuZgH7qYN852x5kSIwf3piSm98jxmV9-WGj6GV1HJEboFyPALAYhdHfOAcKRu11lhCPF52dBPV3uTa8u3X4AHOnakMo0NJN9McMNLBs7rXEo6PjFR1xnqQbBWbgJP8pv6cJr7tstfPAwhGFlf0ty8cHp1JFHc2rRUGIS_I0uLMR-ywwe65DyzgSDNeX8EXrO_muavD0AcPfFRXgrxcVNXw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/20 to-transparent opacity-80"></div>
-                <div className="absolute bottom-8 left-8">
-                  <span className="text-xs font-bold tracking-widest uppercase mb-2 block text-on-tertiary-container">Media Production</span>
-                  <h4 className="text-2xl font-bold">Corporate Training</h4>
-                </div>
-              </div>
-            </div>
-            <div className="flex-shrink-0 w-80 md:w-[450px] snap-center">
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group cursor-pointer">
-                <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Art installation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnxPq4mdfG1MaWlRunAjUHMYzYn5nhu6SdarozfBZyE4ICDFhGN8BEB_S8T8k3aDs3oWJYk8plc3WVtr4fhgrDsbSzTVrCdP09qmADi5n9Qd6MhIxrJq9LNM2BiZeb5Opzsgqr15IC982DhW0AeVAkkAY3nuhCkrOKswokiiJFDhx0ifSJh2heRcrLZ_i6VilMhjAIxa8sjQ6NLKT-k-7Y6w7YYCzVgwoi5qe8la1jzM7LwlYyVCrrLxvE1bpI28K9IzlerKMf4g" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/20 to-transparent opacity-80"></div>
-                <div className="absolute bottom-8 left-8">
-                  <span className="text-xs font-bold tracking-widest uppercase mb-2 block text-on-tertiary-container">Branding Systems</span>
-                  <h4 className="text-2xl font-bold">Identity Overhaul</h4>
-                </div>
-              </div>
-            </div>
-            <div className="flex-shrink-0 w-80 md:w-[450px] snap-center">
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group cursor-pointer">
-                <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Fragrance bottle" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBV_F7IVU0XAB0sv2GkLgS_Wn_QW5aEVROnahKHIyaHsIkwRqqe-TqGLj-zUro1WbS4bVcs1j2CTUNbpafiWcUaiFrMq2MXv6tfBWe53EOkDtNjcVnyKe3uSLzSp-PPEBdRiyrNXQL3003fGryWh3UZL2ktRbMiUZYeXi7vOfrzSmEjMiWi5eg5FG-_npqMMHwh6OfukXGTu72_nB_M37N2YBWu7-ETWYyZ5nYqfkc5uRQg-vig2cPJkRdtCs0bhjgOVOh2aVGp_g" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/20 to-transparent opacity-80"></div>
-                <div className="absolute bottom-8 left-8">
-                  <span className="text-xs font-bold tracking-widest uppercase mb-2 block text-on-tertiary-container">Showcase</span>
-                  <h4 className="text-2xl font-bold">Capacity Building Seminars</h4>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Testimonials */}
-        <section className="py-32">
-          <div className="container mx-auto px-8">
-            <div className="bg-surface-container-low rounded-[3rem] p-16 md:p-24 relative overflow-hidden">
-              <div className="relative z-10">
-                <span className="material-symbols-outlined text-6xl text-on-tertiary-container opacity-30 mb-8" style={{ fontVariationSettings: "'FILL' 1" }}>format_quote</span>
-                <blockquote className="text-3xl md:text-5xl font-headline font-bold text-primary-container leading-tight mb-12">
-                  "Brandor didn't just document our event; they captured the absolute soul of our community outreach. Working together has fundamentally transformed our visibility."
-                </blockquote>
-                <div className="flex items-center gap-6">
-                  <img className="w-16 h-16 rounded-full object-cover" alt="Executive headshot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1MuPLWj0Q8EkePP1cfw9hJovuWCjzQVn71Fy5SHmkrK2uPcXROc4MCeBPDpiLX3PZ-eGupPEL4nx3Pg98lidSLkM8DTJDIcRDCBmo4Kts5yX8IVeawrnin-VKTBpx-_98ZZHe9GzaCDUwbZfjOwDMl1KnWh-3r8faaGRHw7xln7ihI1woAgtWiOJirWZ8KYnPMym6TnQIB8Yc4SnzuXo2tkGuS-uqYvwoBJwp64G20ybxaexgmC6V-M91rcy_7Jvku2C39pINgA" />
-                  <div>
-                    <p className="text-xl font-bold text-primary-container">Sarah Jenkins</p>
-                    <p className="text-slate-500 font-medium">Outreach Director, Global NGOs</p>
+        {/* Dynamic Journal / Portfolio Section */}
+        {store.journals.length > 0 && (
+           <AnimatedSection className="py-32 bg-primary-container text-white overflow-hidden" delay={0.2}>
+             <div className="container mx-auto px-8 mb-20 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+               <div>
+                 <span className="uppercase text-on-tertiary-container font-bold tracking-widest text-sm mb-2 block">Our Journeys</span>
+                 <h2 className="font-headline text-5xl font-extrabold mb-4">Journal & Stories</h2>
+                 <p className="text-primary-fixed/60">A curated showcase of our most transformative stories and insights.</p>
+               </div>
+               <Link to="/work" className="text-on-tertiary-container font-bold flex items-center gap-2 hover:gap-4 transition-all">
+                 View Portfolio <span className="material-symbols-outlined">arrow_forward</span>
+               </Link>
+             </div>
+             <div className="flex gap-8 px-8 pb-10 overflow-x-auto no-scrollbar snap-x">
+                {store.journals.map(j => (
+                  <div key={j.id} className="flex-shrink-0 w-80 md:w-[450px] snap-center">
+                    <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group cursor-pointer border border-white/10">
+                      <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={j.title} src={j.imageUrl} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                      <div className="absolute bottom-8 left-8 right-8">
+                        <span className="text-xs font-bold tracking-widest uppercase mb-2 block text-on-tertiary-container">{new Date(j.date).toLocaleDateString()}</span>
+                        <h4 className="text-2xl font-bold font-headline mb-2 leading-tight">{j.title}</h4>
+                        <p className="text-white/60 text-sm line-clamp-2">{j.excerpt}</p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-              <div className="absolute top-0 right-0 p-10 hidden md:block opacity-10">
-                <span className="material-symbols-outlined text-[15rem]">stars</span>
-              </div>
-            </div>
-          </div>
-        </section>
+                ))}
+             </div>
+           </AnimatedSection>
+        )}
 
-        {/* CTA Section */}
-        <section className="py-20">
-          <div className="container mx-auto px-8 text-center">
-            <div className="max-w-4xl mx-auto py-20 bg-primary-container rounded-[2rem] px-8">
-              <h2 className="text-4xl md:text-6xl font-headline font-extrabold text-white mb-8">Ready to open your door?</h2>
-              <p className="text-primary-fixed/80 text-xl mb-12 max-w-2xl mx-auto">From branding your vision to chronicling your achievements. Our consultation is the first step toward powerful storytelling.</p>
-              <Link to="/contact" className="inline-block bg-[#FD8916] text-white px-12 py-5 rounded-xl text-xl font-bold hover:brightness-110 transition-all cinematic-shadow">Start the Conversation</Link>
+        {/* Team Section (Dynamic) */}
+        {store.team.length > 0 && (
+          <AnimatedSection className="py-32 bg-surface" delay={0.2}>
+            <div className="container mx-auto px-8">
+              <div className="text-center mb-20">
+                <span className="uppercase text-[#FD8916] font-bold tracking-widest text-sm mb-2 block">The Minds Behind Brandor</span>
+                <h2 className="font-headline text-5xl font-extrabold text-primary-container mb-4">Our Creative Team</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                {store.team.map(member => (
+                   <div key={member.id} className="group text-center">
+                      <div className="aspect-square rounded-[2rem] overflow-hidden mb-6 grayscale hover:grayscale-0 transition-all duration-700 shadow-xl border-4 border-transparent hover:border-[#FD8916]">
+                         <img src={member.imageUrl} alt={member.name} className="w-full h-full object-cover" />
+                      </div>
+                      <h4 className="text-xl font-bold text-primary-container mb-1">{member.name}</h4>
+                      <p className="text-slate-500 text-sm uppercase tracking-wider">{member.role}</p>
+                   </div>
+                ))}
+              </div>
+            </div>
+          </AnimatedSection>
+        )}
+
+        {/* Newsletter Subscription */}
+        <AnimatedSection className="py-24 bg-surface-container-low" delay={0.2}>
+          <div className="container mx-auto px-8">
+            <div className="bg-primary-container rounded-[3rem] p-12 md:p-24 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12 text-white shadow-2xl">
+              <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
+                <span className="material-symbols-outlined text-[20rem]">mail</span>
+              </div>
+              <div className="relative z-10 w-full md:w-1/2">
+                 <h2 className="text-4xl md:text-5xl font-headline font-bold mb-4 tracking-tight">Stay in the Branding Loop.</h2>
+                 <p className="text-white/60 text-lg">Subscribe to our newsletter for insights, strategy drops, and the latest from Brandor.</p>
+              </div>
+              <div className="relative z-10 w-full md:w-1/2">
+                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4 w-full">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    className="flex-1 bg-white/10 border border-white/20 rounded-xl px-6 py-4 text-white placeholder:text-white/40 focus:outline-none focus:border-[#FD8916]"
+                    required
+                  />
+                  <button type="submit" className="bg-[#FD8916] text-white px-8 py-4 rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+                    {subscribed ? 'Subscribed!' : 'Subscribe'}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
-        </section>
+        </AnimatedSection>
+
       </main>
 
       {/* Footer */}
@@ -256,7 +279,7 @@ const Home = () => {
             <h4 className="font-bold text-[#173b61] dark:text-white mb-6">Contact</h4>
             <p className="text-slate-500 dark:text-slate-400 mb-4">No 1A Asma’u Yakubu Street,<br/>Off Lamido Crescent,<br/>Giginyu Junction, Kano State.</p>
             <p className="text-slate-500 dark:text-slate-400">brandorcreativeagency@gmail.com</p>
-            <Link to="/admin" className="text-xs text-slate-300 hover:text-slate-500 transition-colors mt-4 block">Admin Login</Link>
+            <Link to="/admin" className="text-xs text-[#FD8916] hover:text-[#173b61] transition-colors mt-4 block font-bold">Client & Admin Login</Link>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-8 mt-20 pt-10 border-t border-outline-variant/30 flex flex-col md:flex-row justify-between items-center gap-6">
