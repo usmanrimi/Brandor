@@ -37,23 +37,27 @@ const Home = () => {
       </nav>
 
       <main>
-        {/* Hero Section */}
+        {/* Dynamic Hero Section */}
         <section className="relative min-h-[921px] flex items-center overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <img className="w-full h-full object-cover grayscale opacity-20" alt="Modern minimalist architectural interior" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZxYXkhTyDG0uOiwcupCRAlwl6evuKZX7qTNj7h37JhjfL0nsBABUfcAAeE_zd0jcFUWlQu0XpDo3GB0gc5Q94wygarYLrvkmbM2zPB0hIL4WH8psZvUeNGWZiCC5G1pQuzUkzvABya0kM5_kNPn3iZecYLL8DltDQieWlfNsvhEGDXxarruHPL4poW8kIIjyxHYJcRqLYNYfOJSqozgasA3w5wgyu7uabxwatbXmf6upQ99bSOY75YbxYfrNQZEzqdjVck6Mh0w" />
+          <div className="absolute inset-0 z-0 bg-surface">
+            {store.settings.heroBgImage && (
+               <img className="w-full h-full object-cover grayscale opacity-20 object-center" alt="Hero background" src={store.settings.heroBgImage} />
+            )}
             <div className="absolute inset-0 bg-gradient-to-tr from-surface via-transparent to-surface-container-high/30"></div>
           </div>
           <AnimatedSection className="container mx-auto px-8 relative z-10" delay={0.2}>
             <div className="max-w-4xl">
               <span className="inline-block px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold tracking-widest uppercase mb-8">Creative Media & Branding</span>
               <h1 className="font-headline text-6xl md:text-8xl font-extrabold tracking-tighter text-primary-container leading-tight mb-8">
-                Your Ultimate <span className="text-on-tertiary-container italic font-light cursor-pointer hover:text-[#173b61] transition-colors">Branding</span> Door
+                {store.settings.heroTitle}
               </h1>
               <p className="font-body text-xl md:text-2xl text-slate-600 max-w-2xl leading-relaxed mb-12">
-                We specialize in branding, media production, and professional documentation, helping organizations effectively showcase their work, communicate results, and build global visibility.
+                {store.settings.heroSubtitle}
               </p>
               <div className="flex flex-col sm:flex-row gap-6">
-                <Link to="/contact" className="bg-on-tertiary-container text-white px-10 py-5 rounded-xl text-lg font-bold shadow-xl shadow-tertiary-container/20 hover:scale-105 transition-all duration-300 text-center">Start Your Project</Link>
+                <Link to="/contact" className="bg-on-tertiary-container text-white px-10 py-5 rounded-xl text-lg font-bold shadow-xl shadow-tertiary-container/20 hover:scale-105 transition-all duration-300 text-center">
+                  {store.settings.heroCta}
+                </Link>
                 <Link to="/work" className="group flex items-center gap-3 px-10 py-5 rounded-xl border-1.5 border-outline-variant hover:bg-surface-container-highest transition-all duration-300 justify-center">
                   <span className="font-bold text-primary-container">View Portfolio</span>
                   <span className="material-symbols-outlined text-on-tertiary-container">play_circle</span>
@@ -192,14 +196,14 @@ const Home = () => {
                 <span className="uppercase text-[#FD8916] font-bold tracking-widest text-sm mb-2 block">The Minds Behind Brandor</span>
                 <h2 className="font-headline text-5xl font-extrabold text-primary-container mb-4">Our Creative Team</h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
                 {store.team.map(member => (
                    <div key={member.id} className="group text-center">
                       <div className="aspect-square rounded-[2rem] overflow-hidden mb-6 grayscale hover:grayscale-0 transition-all duration-700 shadow-xl border-4 border-transparent hover:border-[#FD8916]">
                          <img src={member.imageUrl} alt={member.name} className="w-full h-full object-cover" />
                       </div>
-                      <h4 className="text-xl font-bold text-primary-container mb-1">{member.name}</h4>
-                      <p className="text-slate-500 text-sm uppercase tracking-wider">{member.role}</p>
+                      <h4 className="text-xl font-bold text-primary-container mb-1 truncate px-2">{member.name}</h4>
+                      <p className="text-slate-500 text-sm uppercase tracking-wider truncate px-2">{member.role}</p>
                    </div>
                 ))}
               </div>
@@ -239,7 +243,7 @@ const Home = () => {
 
       </main>
 
-      {/* Footer */}
+      {/* Footer (Dynamic) */}
       <footer className="w-full pt-20 pb-10 bg-[#f0fbff] dark:bg-slate-950 font-['Plus_Jakarta_Sans'] text-sm">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 px-8 max-w-7xl mx-auto">
           <div className="md:col-span-1">
@@ -250,10 +254,12 @@ const Home = () => {
               Brandor is a creative media and branding team dedicated to helping organizations communicate their impact through professional media and strategic storytelling.
             </p>
             <div className="flex gap-4">
-              <a className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center text-[#173b61] hover:bg-[#FD8916] hover:text-white transition-all" href="#">
-                <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>share</span>
-              </a>
-              <a className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center text-[#173b61] hover:bg-[#FD8916] hover:text-white transition-all" href="mailto:brandorcreativeagency@gmail.com">
+              {store.settings.socialLinkedIn !== '#' && (
+                 <a className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center text-[#173b61] hover:bg-[#FD8916] hover:text-white transition-all" href={store.settings.socialLinkedIn} target="_blank" rel="noreferrer">
+                   <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>share</span>
+                 </a>
+              )}
+              <a className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center text-[#173b61] hover:bg-[#FD8916] hover:text-white transition-all" href={`mailto:${store.settings.contactEmail}`}>
                 <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>alternate_email</span>
               </a>
             </div>
@@ -277,8 +283,8 @@ const Home = () => {
           </div>
           <div>
             <h4 className="font-bold text-[#173b61] dark:text-white mb-6">Contact</h4>
-            <p className="text-slate-500 dark:text-slate-400 mb-4">No 1A Asma’u Yakubu Street,<br/>Off Lamido Crescent,<br/>Giginyu Junction, Kano State.</p>
-            <p className="text-slate-500 dark:text-slate-400">brandorcreativeagency@gmail.com</p>
+            <p className="text-slate-500 dark:text-slate-400 mb-4 whitespace-pre-wrap">{store.settings.contactAddress}</p>
+            <a href={`mailto:${store.settings.contactEmail}`} className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916]">{store.settings.contactEmail}</a>
             <Link to="/admin" className="text-xs text-[#FD8916] hover:text-[#173b61] transition-colors mt-4 block font-bold">Client & Admin Login</Link>
           </div>
         </div>
@@ -287,8 +293,8 @@ const Home = () => {
           <div className="flex gap-8">
             <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href="#">Privacy Policy</a>
             <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href="#">Terms of Service</a>
-            <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href="#">LinkedIn</a>
-            <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href="#">Instagram</a>
+            {store.settings.socialLinkedIn !== '#' && <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href={store.settings.socialLinkedIn}>LinkedIn</a>}
+            {store.settings.socialInstagram !== '#' && <a className="text-slate-500 dark:text-slate-400 hover:text-[#FD8916] transition-colors" href={store.settings.socialInstagram}>Instagram</a>}
           </div>
         </div>
       </footer>
